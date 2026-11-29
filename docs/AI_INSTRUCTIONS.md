@@ -4,7 +4,7 @@
 
 - Read `README.md`, `ARCHITECTURE.md`, `GAME_LOOP.md`, and relevant feature docs.
 - The old game concept is retired. Do not restore its characters, delivery loop, neighborhood, missions, assets, or name without a new approved requirement.
-- Ask for or use the approved new requirements before implementing game-specific mechanics. The bootstrap cube is temporary.
+- The approved playable scope is limited to the short street-corner notice exploration in `GAME_LOOP.md`. Do not add the retired delivery game or infer the complete game design from this slice. Ask for or use approved requirements before adding more mechanics.
 - Read `VISUAL_QUALITY_AND_RENDERING.md` before changing camera, visual assets, UI style, or rendering quality. The approved direction is painterly, angled Saigon street art inspired by the user's *Disco Elysium* references. Do not score missing game states or describe provisional budgets as measured support.
 - Blender art-review reconstructions belong under `artwork/blender/` with their reproducible script under `tools/blender/`. Read the art guide first, preserve the game-wide direction, and keep review `.blend` files out of runtime until the user approves export/integration. Record actual render settings and don't claim Blender-only visuals are validated in Three.js.
 
@@ -30,10 +30,10 @@ For media, register effect IDs and explicit fallback URLs in `src/assets/AssetMa
 
 ## Movement, collision, and animation
 
-Audit the approved mechanics first. Keep collision bodies and gameplay state independent of visual meshes. Update game state/collision before animation and rendering. Animation may request presentation events; gameplay code validates and owns the resulting action. Do not add combat, physics, vehicles, or other mechanics unless the design requires them.
+Audit the approved mechanics first. For the notice-walk slice, `StreetExploration` owns its X/Z walkable regions, simple obstacle footprint, state transitions, and interaction; `ExplorerCharacter` owns only visual procedural motion. Keep collision bodies and gameplay state independent of visual meshes. Update game state/collision before animation and rendering. Do not add combat, physics, vehicles, saving, or other mechanics unless a new requirement approves them.
 
 ## Validation and docs
 
-Use npm scripts in `package.json`; do not replace the package manager or add a dependency without documenting why. Run typecheck, unit tests, browser tests, and production build after dependencies and Playwright Chromium are installed. Update existing docs rather than creating a competing source of truth. Report exactly which checks ran and their results; do not claim tests or measurements that were not verified. Quality profiles live centrally in `src/engine/rendering/QualityProfiles.ts`; new systems must consume budgets and provide meaning-preserving fallbacks before a profile is called supported.
+Use the existing package scripts; do not replace the package manager or add a dependency without documenting why. For gameplay changes run typecheck, unit tests, browser tests, localization validation, and a production build when the local browser runner is available. Update existing docs rather than creating a competing source of truth. Report exactly which checks ran and their results; do not claim tests or measurements that were not verified. Quality profiles live centrally in `src/engine/rendering/QualityProfiles.ts`; new systems must consume budgets and provide meaning-preserving fallbacks before a profile is called supported.
 
 For Blender-only authoring, run the documented `tools/blender/` script with Blender and visually inspect its saved render. This does not replace runtime checks or count as game-engine integration testing.

@@ -14,5 +14,21 @@
   "analytics.message": "Optional analytics can help improve the game. If enabled, we send page visits and selected game events to our analytics services. Microsoft Clarity may record how this page is used. We never send text you type or account details. You can turn this off later.",
   "analytics.accept": "Allow analytics",
   "analytics.reject": "Keep analytics off",
-  "analytics.settings": "Privacy settings"
+  "analytics.settings": "Privacy settings",
+  "slice.title": "A short walk",
+  "slice.objective": "Find and read the neighborhood notice.",
+  "slice.controls": "Move: WASD or arrows · Read: E",
+  "slice.pause": "Pause",
+  "slice.readNotice": "Read the notice · E",
+  "slice.panelEyebrow": "Street corner",
+  "slice.paused.title": "Paused",
+  "slice.paused.copy": "Take a moment. Your place in the walk is saved until you resume or restart.",
+  "slice.resume": "Resume",
+  "slice.restart": "Start over",
+  "slice.complete.title": "Notice read",
+  "slice.complete.copy": "Neighborhood meeting · Friday, 6:00 PM.\nEveryone is welcome.\n\nYou finished this short walk.",
+  "slice.exploreAgain": "Explore again",
+  "slice.failed.title": "You reached the road",
+  "slice.failed.copy": "You stepped into the road before reading the notice. Try again and stay on the sidewalk.",
+  "slice.tryAgain": "Try again"
 }

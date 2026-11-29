@@ -17,7 +17,7 @@ body { overflow: hidden; }
 #game-status {
   position: absolute;
   z-index: 1;
-  top: 1rem;
+  top: 10rem;
   left: 1rem;
   max-width: min(32rem, calc(100vw - 2rem));
   padding: 0.65rem 0.85rem;
@@ -31,6 +31,84 @@ body { overflow: hidden; }
 }
 
 #game-status:empty { display: none; }
+
+#slice-hud {
+  position: absolute;
+  z-index: 2;
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  width: min(25rem, calc(100vw - 14rem));
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(62 49 36 / 36%);
+  border-radius: 0.25rem;
+  color: #f5e9d1;
+  background: rgb(38 39 34 / 92%);
+  box-shadow: 0 0.6rem 1.8rem rgb(24 23 20 / 20%);
+  pointer-events: none;
+}
+.slice-hud-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.slice-hud-heading > div { display: grid; gap: 0.35rem; }
+.slice-kicker { color: #dfbd7e; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+#slice-objective { max-width: 20rem; font-family: Georgia, serif; font-size: 1.12rem; font-weight: 500; line-height: 1.3; }
+#slice-controls { margin: 0.65rem 0 0; color: #d1c6b2; font-size: 0.75rem; }
+#pause-game { pointer-events: auto; }
+
+#notice-interact {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(1.4rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 3rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid #dbc18d;
+  border-radius: 0.2rem;
+  color: #f7edd8;
+  background: #514637ed;
+  box-shadow: 0 0.5rem 1.4rem rgb(24 23 20 / 35%);
+  font: 600 0.9rem Georgia, serif;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+#notice-interact:hover { background: #705c3d; transform: translateX(-50%) translateY(-2px); }
+
+#slice-panel {
+  position: absolute;
+  z-index: 5;
+  inset: 50% auto auto 50%;
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.5rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid #a98d5e;
+  border-radius: 0.25rem;
+  color: #f1e8d8;
+  background: rgb(38 39 35 / 97%);
+  box-shadow: 0 1.2rem 3rem rgb(15 18 18 / 55%);
+}
+#slice-panel[hidden], #notice-interact[hidden], #pause-game[hidden] { display: none; }
+#slice-panel h1 { margin: 0.4rem 0 0.75rem; font: 500 1.8rem/1.15 Georgia, serif; }
+#slice-panel p { margin: 0; color: #d9d0c1; line-height: 1.6; white-space: pre-line; }
+.slice-panel-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.35rem; }
+.slice-panel-actions button, #pause-game {
+  min-height: 2.65rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #bda675;
+  border-radius: 0.2rem;
+  color: #f1e8d8;
+  background: #514637;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.slice-panel-actions button:hover, #pause-game:hover { background: #6d5b40; }
+.slice-panel-actions button:active, #pause-game:active { transform: translateY(1px); }
+.slice-panel-actions button:disabled, #pause-game:disabled { opacity: 0.5; cursor: not-allowed; }
+.slice-panel-actions button:focus-visible, #pause-game:focus-visible, #notice-interact:focus-visible {
+  outline: 3px solid #efc76d;
+  outline-offset: 3px;
+}
 
 #quality-control {
   position: absolute;
@@ -121,10 +199,19 @@ body { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-  #game-status { top: auto; bottom: 1rem; }
+  #game-status { top: auto; bottom: 4rem; left: 0.65rem; }
+  #slice-hud { left: max(0.65rem, env(safe-area-inset-left)); top: max(0.65rem, env(safe-area-inset-top)); width: calc(100vw - 11rem); padding: 0.7rem; }
+  #slice-objective { font-size: 0.98rem; }
+  #slice-controls { max-width: 15rem; line-height: 1.4; }
+  #pause-game { min-height: 2.4rem; padding: 0.45rem 0.6rem; font-size: 0.78rem; }
+  #notice-interact { bottom: max(1rem, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 2rem); }
   #quality-control { top: 0.6rem; right: 0.6rem; min-width: 9rem; }
   #analytics-consent { left: 0.6rem; bottom: 0.6rem; width: calc(100vw - 1.2rem); }
   #analytics-settings { right: 0.6rem; bottom: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
 .analytics-debug {
   position: fixed;

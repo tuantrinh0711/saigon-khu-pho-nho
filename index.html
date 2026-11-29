@@ -4,13 +4,33 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101720" />
-  <title>Saigon Street Corner — Visual Blockout</title>
+    <title>Saigon Street Corner — First Playable</title>
   <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
   <main id="game-root" aria-label="Game">
     <div id="game-status" role="status" aria-live="polite"></div>
+    <section id="slice-hud" aria-label="Game objective">
+      <div class="slice-hud-heading">
+        <div>
+          <span class="slice-kicker" id="slice-title">A short walk</span>
+          <strong id="slice-objective">Find and read the neighborhood notice.</strong>
+        </div>
+        <button id="pause-game" type="button">Pause</button>
+      </div>
+      <p id="slice-controls">Move: WASD or arrows · Read: E</p>
+    </section>
+    <button id="notice-interact" type="button" aria-live="polite" hidden>Read the notice · E</button>
+    <section id="slice-panel" role="dialog" aria-modal="false" aria-labelledby="slice-panel-title" hidden>
+      <span class="slice-kicker" id="slice-panel-eyebrow" data-l10n="slice.panelEyebrow">Street corner</span>
+      <h1 id="slice-panel-title"></h1>
+      <p id="slice-panel-copy"></p>
+      <div class="slice-panel-actions">
+        <button id="slice-primary" type="button"></button>
+        <button id="slice-secondary" type="button" hidden></button>
+      </div>
+    </section>
     <label id="quality-control" for="quality-setting">
       <span data-l10n="quality.label">Graphics quality</span>
       <select id="quality-setting" aria-describedby="quality-help">

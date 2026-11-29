@@ -9,6 +9,8 @@ import { GameStatus } from './ui/GameStatus';
 import { AnalyticsConsentControls, localizeAnalyticsControls } from './ui/AnalyticsConsentControls';
 import { isQualityChoice, QUALITY_TIER_ORDER } from './engine/rendering/QualityProfiles';
 import type { QualityTier } from './engine/rendering/QualityProfiles';
+import { ExploreHUD } from './ui/ExploreHUD';
+import type { ExplorationSignal } from './game/systems/StreetExploration';
 
 const host = document.querySelector<HTMLElement>('#game-canvas');
 const statusElement = document.querySelector<HTMLElement>('#game-status');
@@ -56,11 +58,8 @@ const recordInitialJourney = (): void => {
     ...(campaign.name ? { campaign_name: campaign.name } : {}),
   });
   analytics.trackOnce('game-session-start', { event_name: 'game.session_start', entry_point: 'direct_open' });
+  analytics.trackOnce('slice-started', { event_name: 'game.exploration_started', slice_id: 'street_corner_notice' });
 };
-
-if (consentPanel && consentSettings) {
-  new AnalyticsConsentControls(consentPanel, consentSettings, analytics, analyticsConsent, recordInitialJourney).start();
-}
 
 const sessionStartedAt = performance.now();
 window.addEventListener('pagehide', () => {
@@ -86,14 +85,33 @@ for (const [selector, key] of [
 
 try {
   let previousTier: QualityTier = 'balanced';
-  const game = new GameApp(host, (profile, automatic) => {
-    if (!automatic) return;
-    analytics.track({ event_name: 'game.graphics_quality_adapted', quality: profile.tier });
-    const previousRank = QUALITY_TIER_ORDER.indexOf(previousTier);
-    const nextRank = QUALITY_TIER_ORDER.indexOf(profile.tier);
-    status.show(nextRank < previousRank ? 'quality.adjusted.down' : 'quality.adjusted.up');
-    previousTier = profile.tier;
+  const hud = new ExploreHUD(document);
+  const game = new GameApp(
+    host,
+    (profile, automatic) => {
+      if (!automatic) return;
+      analytics.track({ event_name: 'game.graphics_quality_adapted', quality: profile.tier });
+      const previousRank = QUALITY_TIER_ORDER.indexOf(previousTier);
+      const nextRank = QUALITY_TIER_ORDER.indexOf(profile.tier);
+      status.show(nextRank < previousRank ? 'quality.adjusted.down' : 'quality.adjusted.up');
+      previousTier = profile.tier;
+    },
+    undefined,
+    {
+      onStateChange: (state) => hud.setState(state),
+      onNoticeAvailability: (available) => hud.setNoticeAvailable(available),
+      onSignal: (signal) => recordExplorationSignal(signal, analytics),
+    },
+  );
+  hud.bind({
+    onInteract: (method) => { game.interact(method); },
+    onPause: () => game.pause(),
+    onResume: () => game.resume(),
+    onRestart: () => game.restart(),
   });
+  if (consentPanel && consentSettings) {
+    new AnalyticsConsentControls(consentPanel, consentSettings, analytics, analyticsConsent, recordInitialJourney).start();
+  }
   previousTier = game.getQualityProfile().tier;
   qualitySelect.value = game.getQualityChoice();
   qualitySelect.addEventListener('change', () => {
@@ -103,12 +121,37 @@ try {
     status.show('quality.saved');
   });
   game.start();
-  status.show('game.ready');
   window.addEventListener('pagehide', () => game.dispose(), { once: true });
 } catch (error) {
   console.error('Game bootstrap failed.', error);
   analytics.track({ event_name: 'game.bootstrap_failed', failure_kind: 'initialization_failed' });
   status.show('game.startError');
+}
+
+function recordExplorationSignal(signal: ExplorationSignal, client: AnalyticsClient): void {
+  switch (signal.type) {
+    case 'started':
+      client.trackOnce('slice-started', { event_name: 'game.exploration_started', slice_id: 'street_corner_notice' });
+      break;
+    case 'notice_read':
+      client.track({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: signal.input });
+      break;
+    case 'completed':
+      client.track({ event_name: 'game.exploration_completed', objective_id: 'read_community_notice' });
+      break;
+    case 'failed':
+      client.track({ event_name: 'game.exploration_failed', failure_reason: signal.reason });
+      break;
+    case 'restarted':
+      client.track({ event_name: 'game.exploration_restarted', previous_state: signal.previous });
+      break;
+    case 'paused':
+      client.track({ event_name: 'game.exploration_paused' });
+      break;
+    case 'resumed':
+      client.track({ event_name: 'game.exploration_resumed' });
+      break;
+  }
 }
 
 function safeLocalStorage(): Storage | null {

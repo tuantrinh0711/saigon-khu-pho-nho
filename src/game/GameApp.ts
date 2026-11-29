@@ -9,6 +9,9 @@ import { QualityController } from '../engine/rendering/QualityController';
 import type { QualityProfile, QualityChoice } from '../engine/rendering/QualityProfiles';
 import { SceneManager } from '../engine/scene/SceneManager';
 import { BootstrapScene } from './world/BootstrapScene';
+import { InputManager } from '../engine/input/InputManager';
+import { StreetExploration } from './systems/StreetExploration';
+import type { ExplorationCallbacks, InteractionMethod } from './systems/StreetExploration';
 
 export class GameApp {
   private readonly renderer: WebGLRenderer;
@@ -17,11 +20,14 @@ export class GameApp {
   private readonly loop: GameLoop;
   private readonly quality: QualityController;
   private readonly audio: WebAudioService;
+  private readonly input: InputManager;
+  private readonly exploration: StreetExploration;
 
   constructor(
     private readonly host: HTMLElement,
     private readonly onQualityChanged: (profile: QualityProfile, automatic: boolean) => void = () => {},
     private readonly canChangeQualityAutomatically: () => boolean = () => true,
+    callbacks: ExplorationCallbacks = {},
   ) {
     this.renderer = createRenderer(host);
     this.quality = new QualityController(this.renderer, this.onQualityChanged, this.canChangeQualityAutomatically);
@@ -30,10 +36,16 @@ export class GameApp {
       this.camera.add(listener);
       return new ThreeAudioRuntime(listener, this.camera);
     }, new AssetLoader(), assetManifest);
-    this.scenes.setCurrent(new BootstrapScene(this.camera));
+    const world = new BootstrapScene(this.camera);
+    this.scenes.setCurrent(world);
+    this.input = new InputManager(window);
+    this.exploration = new StreetExploration(world.scene, this.input, callbacks);
     this.loop = new GameLoop(
       this.renderer,
-      (deltaSeconds) => this.scenes.update(deltaSeconds),
+      (deltaSeconds) => {
+        this.scenes.update(deltaSeconds);
+        this.exploration.update(deltaSeconds);
+      },
       () => this.renderer.render(this.scenes.getCurrent().scene, this.camera),
     );
     this.loop.setFrameObserver((deltaSeconds, timeMilliseconds) => this.quality.update(deltaSeconds, timeMilliseconds));
@@ -57,6 +69,11 @@ export class GameApp {
     return this.audio;
   }
 
+  interact(method: InteractionMethod): boolean { return this.exploration.interact(method); }
+  pause(): void { this.exploration.pause(); }
+  resume(): void { this.exploration.resume(); }
+  restart(): void { this.exploration.restart(); }
+
   start(): void {
     this.resize();
     this.loop.start();
@@ -64,6 +81,8 @@ export class GameApp {
 
   dispose(): void {
     this.loop.stop();
+    this.input.dispose();
+    this.exploration.dispose();
     this.audio.dispose();
     this.scenes.dispose();
     this.renderer.dispose();

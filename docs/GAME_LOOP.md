@@ -2,7 +2,7 @@
 
 ## Status
 
-**Partially approved.** The previous game concept is no longer the active design. Do not add its delivery, neighborhood, vehicle, or relationship systems back into this project unless they are part of the new requirement. The user approved a painterly angled Saigon street direction based on *Disco Elysium* camera/art references and supplied Saigon storefront, flyer, and alley references. See `VISUAL_QUALITY_AND_RENDERING.md`. The player role, core loop, mechanics, target input, and final minimum device are still pending.
+**Small first-playable slice approved; full game design remains pending.** The user chose a quiet street-corner exploration slice: walk through the Saigon corner, find and read one neighborhood notice, and complete the short walk. Stay on the sidewalk; stepping into the road before reading is the recoverable failure state. The previous delivery game is retired. Do not restore its delivery, neighbor-helping, vehicle, relationship, or mission systems. The user also approved the painterly angled Saigon direction based on *Disco Elysium* camera/art references. See `VISUAL_QUALITY_AND_RENDERING.md`.
 
 ## Decisions to record before game implementation
 
@@ -15,7 +15,7 @@
 - Target browsers/devices and input methods.
 - Visual/audio direction and accessibility/localization needs.
 
-Until these are approved, the app remains a visual blockout. The Saigon corner environment is set dressing only and is not a game mechanic.
+For this slice only, keyboard movement uses WASD/arrow keys and E reads the notice; Escape pauses, and the result panel offers retry or replay. These are prototype controls, not a complete input/platform support commitment. The full player identity, story, target audience, future loop, accessibility requirements, minimum device, and any persistent/online systems remain unapproved. Do not add combat, deliveries, economy, or other future mechanics by inference.
 
 ## Movement, animation, and collision inventory
 
@@ -25,4 +25,12 @@ Specify gameplay collision separately from visual meshes. Record blockers, inter
 
 ## First playable definition
 
-To be written after the new requirements are approved. The first build should implement one complete, testable loop with success, failure/recovery, and player-readable feedback rather than a broad set of unfinished systems.
+1. Start at the south-west end of the main sidewalk.
+2. Walk along the sidewalk to the visually marked notice on the storefront flyer board.
+3. When close enough, read the notice with E or the on-screen button. The result panel shows a neighborhood meeting notice and a completed state.
+4. If the player steps into the street before reading it, show a plain-language failure and a retry action.
+5. Escape or Pause opens a pause panel; Resume continues from the same position, and Start over returns to the start.
+
+Movement uses a simple X/Z footprint and blocker circles for stools, crates, planters, and the alley crate. Static buildings and props remain rendering-only; the exploration rules decide walkable sidewalk/alley regions independently of render meshes. Walking motion uses a small procedural rounded character and leg/arm swing. There is no skeletal asset, combat, jump, vehicle, save, backend, audio, or controller/touch support in this slice. The notice is an authored prototype text, not a claim about a real neighborhood event.
+
+Analytics is mapped in `ANALYTICS_AND_LOCALIZATION.md`: slice start, notice read with keyboard/pointer method, completion, road-boundary failure, pause/resume, and restart. Provider delivery still follows consent and production gates.

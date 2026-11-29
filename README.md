@@ -1,6 +1,6 @@
 # Three.js Game Foundation
 
-A browser-game foundation built with Three.js, TypeScript, and Vite. The previous game implementation has been removed from the working tree. A painterly Saigon street-corner environment blockout now demonstrates the approved art direction; game mechanics and player requirements are still pending.
+A browser-game prototype built with Three.js, TypeScript, and Vite. Its first playable slice is a short street-corner exploration: walk to a posted neighborhood notice, read it, then finish or retry after stepping into the road.
 
 ## Requirements
 
@@ -15,6 +15,16 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. To create a production build, run `npm run build`.
+
+## Play the first slice
+
+- Move along the sidewalk with **WASD** or the **arrow keys**.
+- Approach the gold-marked neighborhood notice; press **E** or select **Read the notice**.
+- **Escape** or **Pause** opens the pause panel. Use **Resume** or **Start over**.
+- Stepping into the road before reading the notice ends the attempt; choose **Try again**.
+- After reading the notice, choose **Explore again** to replay the walk.
+
+This is a small keyboard-and-pointer prototype. It does not yet support controllers, touch, saving, or the retired delivery-game mechanics.
 
 ## Project structure
 
@@ -44,4 +54,4 @@ For browser tests, install Playwright's Chromium once with `npx playwright insta
 
 ## Status
 
-This is a visual blockout and Step 2 architecture work, not a finished game. The player fantasy, genre, mechanics, target platform details, and online requirements must be written in `docs/GAME_LOOP.md` before game-specific systems are added. See `docs/AI_INSTRUCTIONS.md` for implementation rules.
+The current build implements the approved first playable street-corner exploration slice. The full game role, genre, story, future mechanics, target device range, and online requirements remain pending. See `docs/GAME_LOOP.md` before expanding gameplay and `docs/AI_INSTRUCTIONS.md` for project boundaries.

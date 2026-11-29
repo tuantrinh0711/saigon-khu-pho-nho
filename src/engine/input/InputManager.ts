@@ -1,5 +1,6 @@
 export class InputManager {
   private readonly pressedCodes = new Set<string>();
+  private readonly justPressedCodes = new Set<string>();
 
   constructor(private readonly target: Window = window) {
     target.addEventListener('keydown', this.onKeyDown);
@@ -11,6 +12,12 @@ export class InputManager {
     return this.pressedCodes.has(code);
   }
 
+  consumePressed(code: string): boolean {
+    if (!this.justPressedCodes.has(code)) return false;
+    this.justPressedCodes.delete(code);
+    return true;
+  }
+
   dispose(): void {
     this.target.removeEventListener('keydown', this.onKeyDown);
     this.target.removeEventListener('keyup', this.onKeyUp);
@@ -19,7 +26,12 @@ export class InputManager {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (!event.repeat) this.pressedCodes.add(event.code);
+    if (isInteractiveElement(event.target)) return;
+    if (!event.repeat) {
+      this.pressedCodes.add(event.code);
+      this.justPressedCodes.add(event.code);
+    }
+    if (GAMEPLAY_KEYS.has(event.code)) event.preventDefault();
   };
 
   private readonly onKeyUp = (event: KeyboardEvent): void => {
@@ -28,5 +40,13 @@ export class InputManager {
 
   private readonly clear = (): void => {
     this.pressedCodes.clear();
+    this.justPressedCodes.clear();
   };
+}
+
+const GAMEPLAY_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'KeyE', 'Escape']);
+
+function isInteractiveElement(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName);
 }

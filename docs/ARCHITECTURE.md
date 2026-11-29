@@ -2,7 +2,7 @@
 
 ## Current scope
 
-This is a browser-based Three.js + TypeScript foundation using Vite and npm. A painterly Saigon street-corner art blockout now lives in `src/game/world/BootstrapScene.ts`. The frame loop and visual scene exist, but there is no playable player controller, physics simulation, backend, or game-specific menu/HUD yet.
+This is a browser-based Three.js + TypeScript game using Vite. `BootstrapScene` builds the painterly Saigon corner and `StreetExploration` adds the first playable sidewalk-to-notice loop. There is no physics simulation, backend, save system, combat, or broad game-specific menu system.
 
 ## Layers and dependency direction
 
@@ -15,6 +15,7 @@ main.ts -> game -> engine
 
 - **Engine (`src/engine`)** owns renderer creation, the frame loop, scene lifecycle, raw input, and presentation adapters including lazy Web Audio and on-demand browser video. It does not decide game rules.
 - **Game (`src/game`)** owns game states, entities, worlds, and rules after the new game design is approved. Game code may depend on engine contracts; engine code must not import game modules.
+- **Exploration slice (`src/game/systems/StreetExploration.ts`)** owns the current short walk objective, sidewalk/alley movement regions, simple blocker collision, notice interaction, pause, success, failure, and retry. `ExplorerCharacter` is a presentation-only procedural placeholder.
 - **Assets (`src/assets`)** owns asset IDs, manifests, and asynchronous GLTF, texture, and audio decoding. Gameplay asks for logical asset IDs rather than constructing file URLs in systems. Decoded effect caching and voice concurrency belong to `WebAudioService`; HTML video source lifecycle belongs to the engine media adapter.
 - **Networking (`src/networking`)** contains optional client interfaces only. No network service or backend is active.
 - **Shared (`src/shared`)** holds language-independent schemas safe to share between clients and servers.
@@ -26,11 +27,11 @@ main.ts -> game -> engine
 
 `GameLoop` receives frame timestamps from Three.js `setAnimationLoop`, clamps unusually large frame deltas, updates the active scene, and renders once. Simulation, collision, and game state must update before presentation animation. The rendering adapter owns the canvas and resizing; game rules never read renderer internals.
 
-`GameStateMachine` provides explicit state entry, update, exit, and allowed transitions. The approved game design must define the actual states and transition table; the bootstrap does not invent them.
+`GameStateMachine` provides explicit state entry, update, exit, and allowed transitions. The current exploration slice has a small explicit state union in `StreetExploration`; do not grow it into the complete game state model until the full design is approved.
 
 ## Movement, animation, and collision audit
 
-The new game requirements are pending. Do not assume characters, vehicles, combat, jumping, hitboxes, or physics. Once the mechanics are approved, update `GAME_LOOP.md` and record for each required movement/action:
+The exploration slice is approved; future game requirements remain pending. It has one rounded procedural character and ground-plane walking only. Do not assume vehicles, combat, jumping, hitboxes, or physics. For future mechanics, update `GAME_LOOP.md` and record for each required movement/action:
 
 - Gameplay state and collision representation, independent of visual meshes.
 - Authored clip, skeleton/morph, animation state machine, procedural motion, IK, or physics presentation needed.
@@ -54,7 +55,7 @@ The initial renderer is `WebGLRenderer`, isolated behind `RendererFactory`. Befo
 
 ## UI and localization
 
-The bootstrap contains only an accessible status message. A future game UI should define menus/HUD/loading/settings based on the approved loop. Give each UI feature one responsibility; keep the state model outside DOM presentation. Player-facing strings live in `src/localization/locales/` and use stable keys from `src/localization/text.ts`.
+The first slice includes an objective HUD, proximity read prompt, pause panel, and success/failure retry panels. `ExploreHUD` presents state; `StreetExploration` owns it. Give each future UI feature one responsibility and keep player-facing strings in locale resources.
 
 The launch fallback locale is English. `src/localization/text.ts` owns locale preference, formatting, and a limited ICU-style message formatter. Do not treat it as full ICU MessageFormat. Run `npm run localization:validate` after catalog edits. Analytics receives only a coarse locale enum and stable untranslated event IDs.
 

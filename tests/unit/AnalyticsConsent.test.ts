@@ -32,6 +32,8 @@ describe('analytics consent and schema', () => {
   it('validates registered event payloads and sanitizes campaign values', () => {
     expect(isAnalyticsEvent({ event_name: 'game.session_end', duration_bucket: 'under_1m' })).toBe(true);
     expect(isAnalyticsEvent({ event_name: 'game.session_end', duration_bucket: 'exact_player_time' })).toBe(false);
+    expect(isAnalyticsEvent({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: 'keyboard' })).toBe(true);
+    expect(isAnalyticsEvent({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: 'keyboard', private_text: 'leak' })).toBe(false);
     expect(sanitizeCampaignValue('saigon launch 2026')).toBe('saigonlaunch2026');
     expect(sanitizeCampaignValue('email@example.com')).toBeUndefined();
   });

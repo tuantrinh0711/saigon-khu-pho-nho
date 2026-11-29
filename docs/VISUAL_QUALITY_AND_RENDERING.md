@@ -4,7 +4,7 @@
 
 The user approved the visual direction and identified the first three supplied images as *Disco Elysium*. The Saigon shop/house images provide local architecture, the poster wall provides layered flyer detail, and the final alley/corner photo provides layout and prop reference. The poster-wall image was attached twice. Use these references for original art; do not copy game assets or signage.
 
-The project now has a procedural Saigon corner art blockout in `BootstrapScene`: painterly facade/flyer canvases, two shop fronts, an alley opening, curb/steps, street props, overhead wires, angled camera, and warm directional lighting. There is still no player, gameplay loop, animation, or game menu. A rendered desktop and narrow viewport screenshot were reviewed; performance measurements have not been collected. Profile values are provisional budget ceilings, not measured device results.
+The project has a procedural Saigon corner art blockout in `BootstrapScene`: painterly facade/flyer canvases, two shop fronts, an alley opening, curb/steps, street props, overhead wires, angled camera, and warm directional lighting. The first playable slice adds a small original rounded character with procedural arm/leg swing, a notice marker, walkable route, objective HUD, and pause/result panels. It is a prototype presentation, not an authored rig or final character asset. Performance measurements have not been collected. Profile values are provisional budget ceilings, not measured device results.
 
 ## Approved art direction
 
@@ -43,8 +43,8 @@ Do not award a 10 for one attractive still when other critical states are absent
 | Painterly material and detail hierarchy | 12% | Brush/paper variation, edge treatment, primary/secondary/tertiary detail. Inspect tiling, texture frequency, and material boundaries at native and reduced size. | Smearing, obvious repeats, halos, every surface equally busy. |
 | Lighting, color, and value design | 12% | Focal light, shadow groups, warm/cool balance, stable color identity. Check contrast, clipping, shadow direction, grayscale separation. | Muddy midtones, arbitrary bloom, conflicting lights, over-saturated accents. |
 | Gameplay readability and affordance | 12% | Routes, interactables, prompts, actor, immediate objective. One-second check: focal subject, current state, available action, likely result. | Doors/targets buried by decor; ambiguous glows; prompt detached from object. |
-| Animation, contact, and weight | 8% | Motion intent, foot/hand/prop contact, starts/stops, turn transitions. Review frame-by-frame for sliding, float, snap, penetration, timing. | Current project has no character or animation assets; not scored. |
-| Game UI and interaction states | 8% | Hierarchy, legibility, focus, button states, feedback, fit with game world. Check keyboard/controller navigation, target-distance reading, and every applicable state. | No gameplay UI/menu capture exists; only a foundation status and quality selector are present. Not visually scored. |
+| Animation, contact, and weight | 8% | Motion intent, foot/hand/prop contact, starts/stops, turn transitions. Review frame-by-frame for sliding, float, snap, penetration, timing. | First slice has procedural capsule limbs and swing only; contact fidelity needs screenshot/video review and is not representative of the final character. |
+| Game UI and interaction states | 8% | Hierarchy, legibility, focus, button states, feedback, fit with game world. Check keyboard/controller navigation, target-distance reading, and every applicable state. | Objective, read-notice, pause, complete, and retry states now exist. No full game title/menu/settings flow or controller navigation. |
 | Cohesion and technical image integrity | 8% | Agreement across model/material/light/effects/UI/camera; shimmer, aliasing, clipping, z-fighting, blur, pop-in, transparency. | One still showed a coherent palette and no obvious render error; motion and other profiles remain unreviewed. |
 
 Use these category-specific anchors in addition to the shared 1/5/8/10 scale above:
@@ -81,13 +81,13 @@ Use these category-specific anchors in addition to the shared 1/5/8/10 scale abo
 
 | State | Status | Main review points |
 |---|---|---|
-| Quiet exploration | Environment captured at 1440×900; no character/gameplay | Route, landmark, character scale, focal path |
+| Quiet exploration | Manually reviewed in Chrome at 960×720, Ultra; explorer at start and objective HUD visible | Route, landmark, character scale, focal path |
 | Dense/high-information street | Not built | Detail hierarchy, contrast, occlusion, frame budget |
-| Core challenge/action | Mechanics pending | Affordance, timing, target response, audio/VFX sync |
-| Menu/shop/dialogue | Not built | Hierarchy, focus, safe area, text scale |
+| Core challenge/action | Read-notice completion and road-boundary failure manually verified in Chrome | Affordance, timing, target response, audio/VFX sync |
+| Menu/shop/dialogue | Pause/resume/restart panels built; no full title/menu flow | Hierarchy, focus, safe area, text scale |
 | Selection/progression | Mechanics pending | Selected/available/locked/affordable states if applicable |
-| Success/failure/reward/loading/empty/recovery | Not built | Clear message and next action |
-| Close character / wide environment | No assets | Face/silhouette/grounding; landmarks/routes/depth |
+| Success/failure/reward/loading/empty/recovery | Notice-read success, road failure, and retry manually verified; reward/loading/empty states not applicable or not built | Clear message and next action |
+| Close character / wide environment | Procedural rounded explorer visible in the wide scene; no close character review | Face/silhouette/grounding; landmarks/routes/depth |
 
 For future captures, record resolution, device, selected profile, camera distance, and motion state. If annotating, mark the focal path, competing focal points, occlusion, unclear state indicators, and highest-impact correction. Unprovided states remain unevaluated.
 
@@ -238,12 +238,12 @@ Scores are provisional visual review scores against the same integer rubric, bas
 | Category | Before (documented browser blockout) | Blender review still | Reason / confidence |
 |---|---:|---:|---|
 | Camera and composition | 5/10 | 6/10 | Clear high oblique view and route; the road/blank right return wall still take substantial frame area. Medium. |
-| Environment identity and storytelling | 5/10 | 7/10 | Tạp hóa, cà phê, hẻm, shutters, flyers, stools and scooter establish a more specific street corner; no people or authored narrative cues. Medium. |
+| Environment identity and storytelling | 5/10 | 7/10 | Tạp hóa, cà phê, hẻm, shutters, flyers, stools and scooter establish a more specific street corner; the playable slice adds one procedural placeholder traveler but no authored environmental story. Medium. |
 | Form and silhouette | 5/10 | 6/10 | Shopfronts, alley opening and scooter separate clearly; many props still use simple primitive forms. Medium. |
 | Painterly material/detail hierarchy | 3/10 | 6/10 | Subtle mottling and roughness separate broad surfaces, with controlled detail density; still reads as a stylized 3D blockout rather than a painted illustration. Medium. |
 | Lighting, color, and value design | 5/10 | 7/10 | Teal/terracotta/ochre palette and cool alley shadow establish focal separation; a final character focal light is not possible yet. Medium. |
 | Cohesion and technical image integrity | 5/10 | 7/10 | Consistent named materials, light direction, bevel scale, and scene grouping; geometry is not optimized or validated in the game engine. Medium. |
-| Gameplay readability / animation / UI | Not assessed | Not assessed | No playable character, approved interactions, animation, or game UI exists. |
+| Gameplay readability / animation / UI | Not assessed | Not assessed | The Blender render is a still of the environment and does not show the runtime explorer, its interaction, animation, or UI. |
 
 The six assessed environment categories rise from the previously documented **4.7/10** weighted blockout score to approximately **6.5/10** on this Blender still (weights renormalized over those same categories). This is not a score for the game as a whole and does not establish a production target. The image and score should be reviewed again after the player role, routes, and interaction loop are approved.
 
@@ -259,7 +259,7 @@ The `.blend` remains a review artifact, not an approved replacement for `Bootstr
 
 ## Files, checks, limitations
 
-This guide, profile selector/controller, procedural environment blockout, and separate Blender review reconstruction are the current implementation. Budgets are estimates pending profiling. No player, movement, interaction loop, game menu, streaming, or context-loss recovery was added.
+This guide, profile selector/controller, procedural environment blockout, first-playable exploration slice, and separate Blender review reconstruction are the current implementation. Budgets are estimates pending profiling. The browser game does not load the Blender scene; the runtime explorer is procedurally built in Three.js. There is no skeletal asset, combat, streaming, full menu system, or context-loss recovery.
 
 Validation record:
 
@@ -271,4 +271,5 @@ Validation record:
 - `pnpm run test:e2e` could not launch because Playwright's Chromium executable is absent. `pnpm exec playwright install chromium` was blocked with a filesystem permission error writing to `%LOCALAPPDATA%\ms-playwright`; the manual Chrome check was used instead.
 - Blender 5.3.0 ran `blender --background --python tools/blender/build_saigon_corner.py`; it saved `artwork/blender/saigon_corner_refined.blend` and rendered `artwork/blender/saigon_corner_review.png` at 1440×1000, Cycles 24 samples with denoising. The render took approximately 2 minutes 24 seconds in this environment. An optional Grease Pencil brush-thumbnail path warning was emitted; it did not prevent saving or rendering. This is a Blender render check only, not a Three.js export or performance test.
 - The saved Blender scene was reopened in a second Blender 5.3.0 window for review. No game tests were rerun because runtime code was not changed.
+- The first playable slice was loaded at `http://127.0.0.1:5173/` in Chrome at a 960×720 viewport with Ultra quality selected. The explorer appeared in the street scene; keyboard movement revealed the notice prompt; E displayed the completed notice panel; Pause/Resume worked; walking into the road displayed the failure/retry panel. No browser console errors were returned. This is a manual functional check, not a device/performance profile or automated Playwright run.
 - No physical-device or performance profiling was performed.

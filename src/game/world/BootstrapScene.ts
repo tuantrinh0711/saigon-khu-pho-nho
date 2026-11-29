@@ -55,6 +55,7 @@ export class BootstrapScene implements SceneModule {
     this.buildSideAlley();
     this.buildStreetDetails();
     this.buildFlyerWall();
+    this.buildNoticeMarker();
     this.buildOverheadWires();
   }
 
@@ -224,6 +225,12 @@ export class BootstrapScene implements SceneModule {
       const paper = this.addBox(`Flyer.${index}`, [flyer.w, flyer.h, 0.018], [flyer.x, flyer.y, -4.035], flyerMaterial);
       paper.rotation.z = flyer.tilt;
     });
+  }
+
+  private buildNoticeMarker(): void {
+    const marker = new MeshStandardMaterial({ color: '#e8bb62', emissive: '#71512b', emissiveIntensity: 0.28, roughness: 0.72 });
+    const pin = this.addSphere('Notice.Highlight.Pin', [0.16, 0.16, 0.09], [-2.23, 2.54, -3.985], marker);
+    pin.rotation.z = -0.15;
   }
 
   private buildOverheadWires(): void {
