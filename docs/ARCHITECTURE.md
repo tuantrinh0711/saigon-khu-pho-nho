@@ -2,7 +2,7 @@
 
 ## Current scope
 
-This is a browser-based Three.js + TypeScript foundation using Vite and npm. No new game requirements have been supplied yet, so the only rendered content is a temporary rotating cube and grid. There is no player, enemy, world, physics simulation, backend, or game-specific UI.
+This is a browser-based Three.js + TypeScript foundation using Vite and npm. A painterly Saigon street-corner art blockout now lives in `src/game/world/BootstrapScene.ts`. The frame loop and visual scene exist, but there is no playable player controller, physics simulation, backend, or game-specific menu/HUD yet.
 
 ## Layers and dependency direction
 
@@ -13,12 +13,13 @@ main.ts -> game -> engine
                   networking -> shared
 ```
 
-- **Engine (`src/engine`)** owns renderer creation, the frame loop, scene lifecycle, raw input, and presentation adapters. It does not decide game rules.
+- **Engine (`src/engine`)** owns renderer creation, the frame loop, scene lifecycle, raw input, and presentation adapters including lazy Web Audio and on-demand browser video. It does not decide game rules.
 - **Game (`src/game`)** owns game states, entities, worlds, and rules after the new game design is approved. Game code may depend on engine contracts; engine code must not import game modules.
-- **Assets (`src/assets`)** owns asset IDs, manifests, asynchronous loading, and runtime disposal. Gameplay asks for logical asset IDs rather than constructing file URLs in systems.
+- **Assets (`src/assets`)** owns asset IDs, manifests, and asynchronous GLTF, texture, and audio decoding. Gameplay asks for logical asset IDs rather than constructing file URLs in systems. Decoded effect caching and voice concurrency belong to `WebAudioService`; HTML video source lifecycle belongs to the engine media adapter.
 - **Networking (`src/networking`)** contains optional client interfaces only. No network service or backend is active.
 - **Shared (`src/shared`)** holds language-independent schemas safe to share between clients and servers.
 - **UI (`src/ui`)** presents state; it must not become the authority for game rules. Player text is resolved through stable localization keys.
+- **Analytics (`src/analytics`)** owns the typed event contract, consent state, provider adapters, and local-only development inspector. Game/UI code calls `AnalyticsClient`, never provider SDKs. Providers are constructed only in production and only after valid public IDs are configured; consent is required before loading scripts. See `ANALYTICS_AND_LOCALIZATION.md` for event ownership and limits.
 - **Tests (`tests`)** separates fast unit tests from browser smoke tests. Add network protocol tests only if an online design is approved.
 
 ## Frame and state ownership
@@ -45,13 +46,25 @@ The initial renderer is `WebGLRenderer`, isolated behind `RendererFactory`. Befo
 | Capability | Initial behavior | Follow-up |
 |---|---|---|
 | WebGL2 renderer | Required by the current bootstrap | Verify supported browser/device matrix from new requirements |
-| Resize and DPR | Window resize, DPR capped at 2 | Profile representative screens and hardware |
+| Resize and DPR | Window resize; quality profile applies render scale and DPR cap | Profile representative screens and hardware |
 | Context loss | Browser may lose the render context | Add readable pause/recovery flow before shipping a game |
-| Quality tiers | None | Define from measured frame time and target devices |
+| Quality tiers | Central Low/Balanced/High/Ultra budgets and Auto hysteresis; only render scale/DPR currently apply | Connect future content systems and validate all tiers on representative devices |
+
+`QualityController` uses WebGL limits, screen pixel load, and measured frame-time windows; it does not select by user-agent. Player choice persists locally. Automatic switches use hysteresis and a critical-moment guard supplied by the game. Current bootstrap allows adaptation at any time because it has no critical gameplay state. See `VISUAL_QUALITY_AND_RENDERING.md` for budgets and limitations.
 
 ## UI and localization
 
 The bootstrap contains only an accessible status message. A future game UI should define menus/HUD/loading/settings based on the approved loop. Give each UI feature one responsibility; keep the state model outside DOM presentation. Player-facing strings live in `src/localization/locales/` and use stable keys from `src/localization/text.ts`.
+
+The launch fallback locale is English. `src/localization/text.ts` owns locale preference, formatting, and a limited ICU-style message formatter. Do not treat it as full ICU MessageFormat. Run `npm run localization:validate` after catalog edits. Analytics receives only a coarse locale enum and stable untranslated event IDs.
+
+## Analytics ownership
+
+Game, UI, and website entry points emit typed events through `AnalyticsClient`; the client validates the event allowlist, applies production and consent gates, and isolates provider errors. Provider IDs are public configuration, not secrets. No analytics endpoint belongs in game rules. For a local event-order/payload check, use the explicit `?analytics-debug=1` development view; it has no network provider and is absent unless requested in the local URL. Analytics is best-effort and does not block the game loop. Glitch ingestion is not configured because no supported in-game SDK contract is available.
+
+## Audio and video ownership
+
+Gameplay requests short effects through `GameApp.getAudioService()` using manifest IDs; game rules must not instantiate Three.js audio nodes or embed media URLs. `WebAudioService` creates its camera listener only for the first valid effect request, tries declared fallback URLs, caches decoded effects within a bounded LRU budget, caps concurrent voices, and stops them on mute/disposal. Long-form music streaming is not implemented. `BrowserVideoPlayer` owns its `<video>` element and source lifecycle; prepare it only when needed, call `play()` from an appropriate player action, and dispose it with its owner. No audio or video assets are currently approved or registered.
 
 ## Online boundaries
 

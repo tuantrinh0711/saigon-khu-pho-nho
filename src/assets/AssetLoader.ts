@@ -1,4 +1,4 @@
-import { AudioLoader, Mesh, Object3D, TextureLoader, type Material, type Texture } from 'three';
+import { AudioLoader, Mesh, Object3D, Texture, TextureLoader, type Material } from 'three';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export class AssetLoader {

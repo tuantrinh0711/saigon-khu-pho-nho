@@ -5,6 +5,7 @@ export interface AnimationLoopDriver {
 export class GameLoop {
   private previousTime: number | null = null;
   private running = false;
+  private observeFrame: (deltaSeconds: number, timeMilliseconds: number) => void = () => {};
 
   constructor(
     private readonly driver: AnimationLoopDriver,
@@ -12,6 +13,10 @@ export class GameLoop {
     private readonly render: () => void,
     private readonly maxDeltaSeconds = 0.1,
   ) {}
+
+  setFrameObserver(observer: (deltaSeconds: number, timeMilliseconds: number) => void): void {
+    this.observeFrame = observer;
+  }
 
   start(): void {
     if (this.running) return;
@@ -34,7 +39,9 @@ export class GameLoop {
       ? 0
       : Math.max(0, timeMilliseconds - this.previousTime);
     this.previousTime = timeMilliseconds;
-    this.update(Math.min(deltaMilliseconds / 1000, this.maxDeltaSeconds));
+    const deltaSeconds = Math.min(deltaMilliseconds / 1000, this.maxDeltaSeconds);
+    this.update(deltaSeconds);
+    this.observeFrame(deltaSeconds, timeMilliseconds);
     this.render();
   };
 }

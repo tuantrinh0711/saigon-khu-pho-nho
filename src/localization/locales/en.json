@@ -1,4 +1,18 @@
 {
-  "game.ready": "Three.js is ready. Add the new game requirements to continue.",
-  "game.startError": "The game could not start. Refresh the page or try a supported browser."
+  "game.ready": "The game scene is ready.",
+  "game.startError": "3D graphics couldn't start on this device. Update your browser, then open the game again.",
+  "quality.label": "Graphics quality",
+  "quality.auto": "Automatic",
+  "quality.low": "Low",
+  "quality.balanced": "Balanced",
+  "quality.high": "High",
+  "quality.ultra": "Ultra",
+  "quality.help": "Automatic adjusts detail based on performance. Higher settings add detail but may reduce performance and use more memory.",
+  "quality.saved": "Graphics setting saved.",
+  "quality.adjusted.down": "Graphics quality was lowered to keep the game running smoothly.",
+  "quality.adjusted.up": "Graphics quality increased because your device has room for more detail.",
+  "analytics.message": "Optional analytics can help improve the game. If enabled, we send page visits and selected game events to our analytics services. Microsoft Clarity may record how this page is used. We never send text you type or account details. You can turn this off later.",
+  "analytics.accept": "Allow analytics",
+  "analytics.reject": "Keep analytics off",
+  "analytics.settings": "Privacy settings"
 }

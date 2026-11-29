@@ -2,7 +2,7 @@
 
 ## Status
 
-**Pending new game requirements.** The previous game concept is no longer the active design. Do not add its delivery, neighborhood, vehicle, or relationship systems back into this project unless they are part of the new requirement.
+**Partially approved.** The previous game concept is no longer the active design. Do not add its delivery, neighborhood, vehicle, or relationship systems back into this project unless they are part of the new requirement. The user approved a painterly angled Saigon street direction based on *Disco Elysium* camera/art references and supplied Saigon storefront, flyer, and alley references. See `VISUAL_QUALITY_AND_RENDERING.md`. The player role, core loop, mechanics, target input, and final minimum device are still pending.
 
 ## Decisions to record before game implementation
 
@@ -15,7 +15,7 @@
 - Target browsers/devices and input methods.
 - Visual/audio direction and accessibility/localization needs.
 
-Until these are approved, the app remains a renderer smoke scene. The rotating cube is temporary and is not a game mechanic.
+Until these are approved, the app remains a visual blockout. The Saigon corner environment is set dressing only and is not a game mechanic.
 
 ## Movement, animation, and collision inventory
 

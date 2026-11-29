@@ -4,12 +4,32 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101720" />
-  <title>Three.js Game Foundation</title>
+  <title>Saigon Street Corner — Visual Blockout</title>
+  <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
   <main id="game-root" aria-label="Game">
     <div id="game-status" role="status" aria-live="polite"></div>
+    <label id="quality-control" for="quality-setting">
+      <span data-l10n="quality.label">Graphics quality</span>
+      <select id="quality-setting" aria-describedby="quality-help">
+        <option value="auto" data-l10n="quality.auto">Automatic</option>
+        <option value="low" data-l10n="quality.low">Low</option>
+        <option value="balanced" data-l10n="quality.balanced">Balanced</option>
+        <option value="high" data-l10n="quality.high">High</option>
+        <option value="ultra" data-l10n="quality.ultra">Ultra</option>
+      </select>
+      <span id="quality-help" class="visually-hidden" data-l10n="quality.help">Choose a graphics setting. Automatic adjusts detail based on performance.</span>
+    </label>
+    <section id="analytics-consent" aria-labelledby="analytics-consent-message" hidden>
+      <p id="analytics-consent-message" data-l10n="analytics.message">Optional analytics can help us improve the game. If enabled, we collect limited page and game events. We do not send text you type or account details. You can change this choice later.</p>
+      <div class="analytics-consent-actions">
+        <button type="button" data-analytics-accept data-l10n="analytics.accept">Allow analytics</button>
+        <button type="button" data-analytics-reject data-l10n="analytics.reject">Keep analytics off</button>
+      </div>
+    </section>
+    <button id="analytics-settings" type="button" data-l10n="analytics.settings" hidden>Privacy settings</button>
     <div id="game-canvas" aria-label="3D game view"></div>
   </main>
   <script type="module" src="/src/main.ts"></script>
