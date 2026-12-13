@@ -58,7 +58,6 @@ const recordInitialJourney = (): void => {
     ...(campaign.name ? { campaign_name: campaign.name } : {}),
   });
   analytics.trackOnce('game-session-start', { event_name: 'game.session_start', entry_point: 'direct_open' });
-  analytics.trackOnce('slice-started', { event_name: 'game.exploration_started', slice_id: 'street_corner_notice' });
 };
 
 const sessionStartedAt = performance.now();
@@ -100,10 +99,11 @@ try {
     {
       onStateChange: (state) => hud.setState(state),
       onNoticeAvailability: (available) => hud.setNoticeAvailable(available),
-      onSignal: (signal) => recordExplorationSignal(signal, analytics),
+      onSignal: (signal) => recordExplorationSignal(signal, analytics, hud),
     },
   );
   hud.bind({
+    onBeginOnboarding: (skipGuidance) => game.begin(skipGuidance),
     onInteract: (method) => { game.interact(method); },
     onPause: () => game.pause(),
     onResume: () => game.resume(),
@@ -128,10 +128,25 @@ try {
   status.show('game.startError');
 }
 
-function recordExplorationSignal(signal: ExplorationSignal, client: AnalyticsClient): void {
+function recordExplorationSignal(signal: ExplorationSignal, client: AnalyticsClient, hud: ExploreHUD): void {
   switch (signal.type) {
     case 'started':
       client.trackOnce('slice-started', { event_name: 'game.exploration_started', slice_id: 'street_corner_notice' });
+      break;
+    case 'onboarding_started':
+      client.track({ event_name: 'game.onboarding_started', flow_id: 'street_corner_first_walk' });
+      hud.setTutorialStep('move');
+      break;
+    case 'onboarding_step_completed':
+      client.track({ event_name: 'game.onboarding_step_completed', flow_id: 'street_corner_first_walk', step_id: signal.step });
+      if (signal.step === 'first_move') hud.setTutorialStep('find_notice');
+      break;
+    case 'onboarding_completed':
+      client.track({ event_name: 'game.onboarding_completed', flow_id: 'street_corner_first_walk' });
+      break;
+    case 'onboarding_skipped':
+      client.track({ event_name: 'game.onboarding_skipped', flow_id: 'street_corner_first_walk', reason: 'player_choice' });
+      hud.setTutorialStep('skipped');
       break;
     case 'notice_read':
       client.track({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: signal.input });

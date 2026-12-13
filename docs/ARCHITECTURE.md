@@ -15,7 +15,7 @@ main.ts -> game -> engine
 
 - **Engine (`src/engine`)** owns renderer creation, the frame loop, scene lifecycle, raw input, and presentation adapters including lazy Web Audio and on-demand browser video. It does not decide game rules.
 - **Game (`src/game`)** owns game states, entities, worlds, and rules after the new game design is approved. Game code may depend on engine contracts; engine code must not import game modules.
-- **Exploration slice (`src/game/systems/StreetExploration.ts`)** owns the current short walk objective, sidewalk/alley movement regions, simple blocker collision, notice interaction, pause, success, failure, and retry. `ExplorerCharacter` is a presentation-only procedural placeholder.
+- **Exploration slice (`src/game/systems/StreetExploration.ts`)** owns the onboarding gate, short walk objective, sidewalk/alley movement regions, simple blocker collision, notice interaction, pause, success, failure, and retry. `ExploreHUD` presents onboarding but does not own progression. `ExplorerCharacter` is a presentation-only procedural placeholder.
 - **Assets (`src/assets`)** owns asset IDs, manifests, and asynchronous GLTF, texture, and audio decoding. Gameplay asks for logical asset IDs rather than constructing file URLs in systems. Decoded effect caching and voice concurrency belong to `WebAudioService`; HTML video source lifecycle belongs to the engine media adapter.
 - **Networking (`src/networking`)** contains optional client interfaces only. No network service or backend is active.
 - **Shared (`src/shared`)** holds language-independent schemas safe to share between clients and servers.
@@ -55,7 +55,7 @@ The initial renderer is `WebGLRenderer`, isolated behind `RendererFactory`. Befo
 
 ## UI and localization
 
-The first slice includes an objective HUD, proximity read prompt, pause panel, and success/failure retry panels. `ExploreHUD` presents state; `StreetExploration` owns it. Give each future UI feature one responsibility and keep player-facing strings in locale resources.
+The first slice includes a skippable onboarding panel, contextual movement hints, objective HUD, proximity read prompt, pause panel, and success/failure retry panels. `ExploreHUD` presents state; `StreetExploration` owns it. See `ONBOARDING.md` for the flow and limits. Give each future UI feature one responsibility and keep player-facing strings in locale resources.
 
 The launch fallback locale is English. `src/localization/text.ts` owns locale preference, formatting, and a limited ICU-style message formatter. Do not treat it as full ICU MessageFormat. Run `npm run localization:validate` after catalog edits. Analytics receives only a coarse locale enum and stable untranslated event IDs.
 

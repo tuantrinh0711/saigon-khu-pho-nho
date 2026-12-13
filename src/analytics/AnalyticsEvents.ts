@@ -15,7 +15,11 @@ export type AnalyticsEventName =
   | 'game.exploration_failed'
   | 'game.exploration_restarted'
   | 'game.exploration_paused'
-  | 'game.exploration_resumed';
+  | 'game.exploration_resumed'
+  | 'game.onboarding_started'
+  | 'game.onboarding_step_completed'
+  | 'game.onboarding_completed'
+  | 'game.onboarding_skipped';
 
 interface EventBase {
   readonly event_name: AnalyticsEventName;
@@ -44,7 +48,11 @@ export type AnalyticsEvent =
   | (EventBase & { readonly event_name: 'game.exploration_failed'; readonly failure_reason: 'road_boundary' })
   | (EventBase & { readonly event_name: 'game.exploration_restarted'; readonly previous_state: 'complete' | 'failed' | 'paused' })
   | (EventBase & { readonly event_name: 'game.exploration_paused' })
-  | (EventBase & { readonly event_name: 'game.exploration_resumed' });
+  | (EventBase & { readonly event_name: 'game.exploration_resumed' })
+  | (EventBase & { readonly event_name: 'game.onboarding_started'; readonly flow_id: 'street_corner_first_walk' })
+  | (EventBase & { readonly event_name: 'game.onboarding_step_completed'; readonly flow_id: 'street_corner_first_walk'; readonly step_id: 'first_move' | 'notice_found' })
+  | (EventBase & { readonly event_name: 'game.onboarding_completed'; readonly flow_id: 'street_corner_first_walk' })
+  | (EventBase & { readonly event_name: 'game.onboarding_skipped'; readonly flow_id: 'street_corner_first_walk'; readonly reason: 'player_choice' });
 
 export type AnalyticsPayload = AnalyticsEvent & {
   readonly event_id: string;
@@ -104,6 +112,15 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
     case 'game.exploration_paused':
     case 'game.exploration_resumed':
       return hasOnlyKeys(event, ['event_name']);
+    case 'game.onboarding_started':
+    case 'game.onboarding_completed':
+      return hasOnlyKeys(event, ['event_name', 'flow_id']) && event.flow_id === 'street_corner_first_walk';
+    case 'game.onboarding_step_completed':
+      return hasOnlyKeys(event, ['event_name', 'flow_id', 'step_id'])
+        && event.flow_id === 'street_corner_first_walk' && ['first_move', 'notice_found'].includes(String(event.step_id));
+    case 'game.onboarding_skipped':
+      return hasOnlyKeys(event, ['event_name', 'flow_id', 'reason'])
+        && event.flow_id === 'street_corner_first_walk' && event.reason === 'player_choice';
     default:
       return false;
   }

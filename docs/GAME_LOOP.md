@@ -2,7 +2,7 @@
 
 ## Status
 
-**Small first-playable slice approved; full game design remains pending.** The user chose a quiet street-corner exploration slice: walk through the Saigon corner, find and read one neighborhood notice, and complete the short walk. Stay on the sidewalk; stepping into the road before reading is the recoverable failure state. The previous delivery game is retired. Do not restore its delivery, neighbor-helping, vehicle, relationship, or mission systems. The user also approved the painterly angled Saigon direction based on *Disco Elysium* camera/art references. See `VISUAL_QUALITY_AND_RENDERING.md`.
+**Small first-playable slice approved; full game design remains pending.** The user chose a quiet street-corner exploration slice: walk through the Saigon corner, find and read one neighborhood notice, and complete the short walk. A skippable first-walk onboarding teaches movement and notice interaction inside this playable route; see `ONBOARDING.md`. Stay on the sidewalk; stepping into the road before reading is the recoverable failure state. The previous delivery game is retired. Do not restore its delivery, neighbor-helping, vehicle, relationship, or mission systems. The user also approved the painterly angled Saigon direction based on *Disco Elysium* camera/art references. See `VISUAL_QUALITY_AND_RENDERING.md`.
 
 ## Decisions to record before game implementation
 

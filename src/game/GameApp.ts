@@ -70,6 +70,7 @@ export class GameApp {
   }
 
   interact(method: InteractionMethod): boolean { return this.exploration.interact(method); }
+  begin(skipGuidance = false): void { this.exploration.begin(skipGuidance); }
   pause(): void { this.exploration.pause(); }
   resume(): void { this.exploration.resume(); }
   restart(): void { this.exploration.restart(); }

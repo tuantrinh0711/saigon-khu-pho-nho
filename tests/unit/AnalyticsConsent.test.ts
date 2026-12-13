@@ -34,6 +34,10 @@ describe('analytics consent and schema', () => {
     expect(isAnalyticsEvent({ event_name: 'game.session_end', duration_bucket: 'exact_player_time' })).toBe(false);
     expect(isAnalyticsEvent({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: 'keyboard' })).toBe(true);
     expect(isAnalyticsEvent({ event_name: 'game.notice_read', notice_id: 'community_notice', interaction_method: 'keyboard', private_text: 'leak' })).toBe(false);
+    expect(isAnalyticsEvent({ event_name: 'game.onboarding_started', flow_id: 'street_corner_first_walk' })).toBe(true);
+    expect(isAnalyticsEvent({ event_name: 'game.onboarding_step_completed', flow_id: 'street_corner_first_walk', step_id: 'first_move' })).toBe(true);
+    expect(isAnalyticsEvent({ event_name: 'game.onboarding_skipped', flow_id: 'street_corner_first_walk', reason: 'player_choice' })).toBe(true);
+    expect(isAnalyticsEvent({ event_name: 'game.onboarding_completed', flow_id: 'street_corner_first_walk', detail: 'unexpected' })).toBe(false);
     expect(sanitizeCampaignValue('saigon launch 2026')).toBe('saigonlaunch2026');
     expect(sanitizeCampaignValue('email@example.com')).toBeUndefined();
   });

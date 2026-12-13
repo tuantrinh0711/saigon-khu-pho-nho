@@ -28,7 +28,6 @@ export class ExplorerCharacter {
     const white = new MeshStandardMaterial({ color: '#f2f2e9', roughness: 0.74 });
     const trousers = new MeshStandardMaterial({ color: '#3d5c5d', roughness: 0.93 });
     const hair = new MeshStandardMaterial({ color: '#332d28', roughness: 0.95 });
-    const shoes = new MeshStandardMaterial({ color: '#343531', roughness: 0.94 });
     const dark = new MeshBasicMaterial({ color: '#25241f' });
 
     const torsoGeometry = new CapsuleGeometry(0.31, 0.62, 5, 12);
@@ -97,10 +96,6 @@ export class ExplorerCharacter {
     this.rightArm.add(this.makeHand(skin));
     this.leftLeg = this.makeLimb('Player.Leg.Left', 0.12, 0.5, trousers, [-0.145, 0.51, 0]);
     this.rightLeg = this.makeLimb('Player.Leg.Right', 0.12, 0.5, trousers, [0.145, 0.51, 0]);
-    const leftShoe = this.makeShoe(shoes, [-0.145, -0.25, 0.065]);
-    const rightShoe = this.makeShoe(shoes, [0.145, -0.25, 0.065]);
-    this.leftLeg.add(leftShoe);
-    this.rightLeg.add(rightShoe);
     this.root.add(this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
 
     const shadow = new Mesh(new CircleGeometry(0.34, 20), new MeshBasicMaterial({
@@ -157,10 +152,4 @@ export class ExplorerCharacter {
     arm.add(stripe);
   }
 
-  private makeShoe(material: MeshStandardMaterial, position: [number, number, number]): Mesh {
-    const shoe = new Mesh(new SphereGeometry(0.13, 10, 8), material);
-    shoe.position.set(...position);
-    shoe.scale.set(0.82, 0.54, 1.35);
-    return shoe;
-  }
 }

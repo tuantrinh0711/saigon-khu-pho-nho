@@ -1,7 +1,7 @@
 import type { Scene } from 'three';
 import { ExplorerCharacter } from '../player/ExplorerCharacter';
 
-export type ExplorationState = 'playing' | 'paused' | 'complete' | 'failed';
+export type ExplorationState = 'onboarding' | 'playing' | 'paused' | 'complete' | 'failed';
 export type InteractionMethod = 'keyboard' | 'pointer';
 export type ExplorationSignal =
   | { readonly type: 'started' }
@@ -10,7 +10,11 @@ export type ExplorationSignal =
   | { readonly type: 'failed'; readonly reason: 'road_boundary' }
   | { readonly type: 'restarted'; readonly previous: 'complete' | 'failed' | 'paused' }
   | { readonly type: 'paused' }
-  | { readonly type: 'resumed' };
+  | { readonly type: 'resumed' }
+  | { readonly type: 'onboarding_started' }
+  | { readonly type: 'onboarding_step_completed'; readonly step: 'first_move' | 'notice_found' }
+  | { readonly type: 'onboarding_completed' }
+  | { readonly type: 'onboarding_skipped' };
 
 export interface GameInput {
   isPressed(code: string): boolean;
@@ -41,8 +45,11 @@ const BLOCKERS = [
 /** Small, self-contained rules for the first street-corner exploration slice. */
 export class StreetExploration {
   readonly character = new ExplorerCharacter();
-  private state: ExplorationState = 'playing';
+  private state: ExplorationState = 'onboarding';
   private nearNotice = false;
+  private firstMoveRecorded = false;
+  private noticeFoundRecorded = false;
+  private onboardingSkipped = false;
 
   constructor(
     private readonly scene: Scene,
@@ -52,14 +59,22 @@ export class StreetExploration {
     this.character.root.position.set(START.x, 0, START.z);
     this.character.root.rotation.y = Math.PI;
     this.scene.add(this.character.root);
-    this.callbacks.onStateChange?.('playing');
+    this.callbacks.onStateChange?.('onboarding');
     this.callbacks.onNoticeAvailability?.(false);
-    this.callbacks.onSignal?.({ type: 'started' });
   }
 
   get currentState(): ExplorationState { return this.state; }
   get position(): Readonly<{ x: number; z: number }> {
     return { x: this.character.root.position.x, z: this.character.root.position.z };
+  }
+
+  begin(skipGuidance = false): void {
+    if (this.state !== 'onboarding') return;
+    this.onboardingSkipped = skipGuidance;
+    this.setState('playing');
+    this.callbacks.onSignal?.({ type: 'started' });
+    if (skipGuidance) this.callbacks.onSignal?.({ type: 'onboarding_skipped' });
+    else this.callbacks.onSignal?.({ type: 'onboarding_started' });
   }
 
   update(deltaSeconds: number): void {
@@ -100,6 +115,11 @@ export class StreetExploration {
         if (this.canOccupy(this.character.root.position.x, nextZ)) this.character.root.position.z = nextZ;
       }
       if (this.state === 'playing') this.character.root.rotation.y = Math.atan2(dx, dz);
+      if (!this.firstMoveRecorded && this.state === 'playing'
+        && (this.character.root.position.x !== x || this.character.root.position.z !== z)) {
+        this.firstMoveRecorded = true;
+        if (!this.onboardingSkipped) this.callbacks.onSignal?.({ type: 'onboarding_step_completed', step: 'first_move' });
+      }
     }
     this.character.update(delta, moving && this.state === 'playing');
     this.updateNoticeAvailability();
@@ -110,6 +130,7 @@ export class StreetExploration {
     this.setState('complete');
     this.callbacks.onSignal?.({ type: 'notice_read', input: method });
     this.callbacks.onSignal?.({ type: 'completed' });
+    if (!this.onboardingSkipped) this.callbacks.onSignal?.({ type: 'onboarding_completed' });
     return true;
   }
 
@@ -126,7 +147,7 @@ export class StreetExploration {
   }
 
   restart(): void {
-    if (this.state === 'playing') return;
+    if (this.state === 'playing' || this.state === 'onboarding') return;
     const previous = this.state;
     this.character.root.position.set(START.x, 0, START.z);
     this.character.root.rotation.y = Math.PI;
@@ -147,6 +168,10 @@ export class StreetExploration {
     if (next === this.nearNotice) return;
     this.nearNotice = next;
     this.callbacks.onNoticeAvailability?.(next);
+    if (next && !this.noticeFoundRecorded) {
+      this.noticeFoundRecorded = true;
+      if (!this.onboardingSkipped) this.callbacks.onSignal?.({ type: 'onboarding_step_completed', step: 'notice_found' });
+    }
   }
 
   private failAtRoadEdge(): void {

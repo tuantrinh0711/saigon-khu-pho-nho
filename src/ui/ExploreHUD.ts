@@ -3,6 +3,7 @@ import { text } from '../localization/text';
 import type { TextKey } from '../localization/text';
 
 export interface ExploreHUDActions {
+  readonly onBeginOnboarding: (skipGuidance: boolean) => void;
   readonly onInteract: (method: InteractionMethod) => void;
   readonly onPause: () => void;
   readonly onResume: () => void;
@@ -18,6 +19,8 @@ export class ExploreHUD {
   private readonly copy: HTMLElement;
   private readonly primary: HTMLButtonElement;
   private readonly secondary: HTMLButtonElement;
+  private readonly controls: HTMLElement;
+  private readonly gameView: HTMLElement;
   private actions: ExploreHUDActions | null = null;
   private noticeAvailable = false;
 
@@ -29,6 +32,8 @@ export class ExploreHUD {
     this.copy = requireElement(root, '#slice-panel-copy');
     this.primary = requireElement(root, '#slice-primary');
     this.secondary = requireElement(root, '#slice-secondary');
+    this.controls = requireElement(root, '#slice-controls');
+    this.gameView = requireElement(root, '#game-canvas');
 
     this.prompt.addEventListener('click', (event) => this.actions?.onInteract(event.detail === 0 ? 'keyboard' : 'pointer'));
     this.prompt.addEventListener('keydown', (event) => {
@@ -45,8 +50,12 @@ export class ExploreHUD {
     this.primary.addEventListener('click', () => {
       if (this.primary.dataset.action === 'resume') this.actions?.onResume();
       else if (this.primary.dataset.action === 'restart') this.actions?.onRestart();
+      else if (this.primary.dataset.action === 'begin-onboarding') this.actions?.onBeginOnboarding(false);
     });
-    this.secondary.addEventListener('click', () => this.actions?.onRestart());
+    this.secondary.addEventListener('click', () => {
+      if (this.secondary.dataset.action === 'skip-onboarding') this.actions?.onBeginOnboarding(true);
+      else this.actions?.onRestart();
+    });
     this.panel.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && this.panel.dataset.state === 'paused') {
         event.preventDefault();
@@ -61,6 +70,12 @@ export class ExploreHUD {
   setNoticeAvailable(available: boolean): void {
     this.noticeAvailable = available;
     this.prompt.hidden = !available;
+    if (available) this.controls.textContent = text('slice.tutorial.readNotice');
+  }
+
+  setTutorialStep(step: 'move' | 'find_notice' | 'skipped'): void {
+    const key = step === 'move' ? 'slice.tutorial.move' : step === 'find_notice' ? 'slice.tutorial.findNotice' : 'slice.controls';
+    this.controls.textContent = text(key);
   }
 
   setState(state: ExplorationState): void {
@@ -72,21 +87,28 @@ export class ExploreHUD {
     if (state === 'playing') {
       this.prompt.hidden = !this.noticeAvailable;
       this.primary.blur();
-      if (previous && previous !== 'playing') this.pauseButton.focus({ preventScroll: true });
+      if (previous && previous !== 'playing') this.gameView.focus({ preventScroll: true });
       return;
     }
     this.prompt.hidden = true;
-    if (state === 'paused') {
+    if (state === 'onboarding') {
+      this.setPanel('slice.onboarding.title', 'slice.onboarding.copy', 'slice.onboarding.begin', 'begin-onboarding', 'slice.onboarding.skip', true);
+      this.secondary.dataset.action = 'skip-onboarding';
+      this.primary.focus({ preventScroll: true });
+    } else if (state === 'paused') {
+      this.secondary.dataset.action = 'restart';
       this.setPanel('slice.paused.title', 'slice.paused.copy', 'slice.resume', 'resume', 'slice.restart', true);
     } else if (state === 'complete') {
+      this.secondary.dataset.action = 'restart';
       this.setPanel('slice.complete.title', 'slice.complete.copy', 'slice.exploreAgain', 'restart', undefined, false);
     } else {
+      this.secondary.dataset.action = 'restart';
       this.setPanel('slice.failed.title', 'slice.failed.copy', 'slice.tryAgain', 'restart', undefined, false);
     }
     this.primary.focus({ preventScroll: true });
   }
 
-  private setPanel(titleKey: TextKey, copyKey: TextKey, primaryKey: TextKey, action: 'resume' | 'restart', secondaryKey: TextKey | undefined, showSecondary: boolean): void {
+  private setPanel(titleKey: TextKey, copyKey: TextKey, primaryKey: TextKey, action: 'resume' | 'restart' | 'begin-onboarding', secondaryKey: TextKey | undefined, showSecondary: boolean): void {
     this.title.textContent = text(titleKey);
     this.copy.textContent = text(copyKey);
     this.primary.textContent = text(primaryKey);

@@ -103,12 +103,14 @@ body { overflow: hidden; }
   transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 .slice-panel-actions button:hover, #pause-game:hover { background: #6d5b40; }
+.slice-panel-actions button[data-action="begin-onboarding"] { border-color: #e0c182; background: #6b5532; }
 .slice-panel-actions button:active, #pause-game:active { transform: translateY(1px); }
 .slice-panel-actions button:disabled, #pause-game:disabled { opacity: 0.5; cursor: not-allowed; }
 .slice-panel-actions button:focus-visible, #pause-game:focus-visible, #notice-interact:focus-visible {
   outline: 3px solid #efc76d;
   outline-offset: 3px;
 }
+#game-canvas:focus-visible { outline: 3px solid #efc76d; outline-offset: -5px; }
 
 #quality-control {
   position: absolute;

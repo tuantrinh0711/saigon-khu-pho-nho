@@ -18,6 +18,7 @@ Open the local URL printed by Vite. To create a production build, run `npm run b
 
 ## Play the first slice
 
+- Choose **Begin the walk** for short contextual movement guidance, or **Skip tips** to enter the same walk directly.
 - Move along the sidewalk with **WASD** or the **arrow keys**.
 - Approach the gold-marked neighborhood notice; press **E** or select **Read the notice**.
 - **Escape** or **Pause** opens the pause panel. Use **Resume** or **Start over**.
@@ -39,6 +40,8 @@ This is a small keyboard-and-pointer prototype. It does not yet support controll
 - `docs/`: architecture, game-loop decisions, asset pipeline, audio/video audit, networking, feature workflow, AI instructions, and the saved secure-backend prompt in `docs/prompts/`.
 - `docs/VISUAL_QUALITY_AND_RENDERING.md`: approved art direction, weighted rubric, UI guidance, provisional rendering profiles, validation plan, and evidence gaps.
 - `docs/ANALYTICS_AND_LOCALIZATION.md`: production-only consent-based analytics, event taxonomy, provider setup limits, privacy boundaries, and localization workflow.
+- `docs/ONBOARDING.md`: first-walk teaching flow, skip behavior, analytics funnel, and current validation limits.
+- `docs/PLAYTEST_ANALYSIS_AND_ROADMAP.md`: evidence limits, a code-inspection input risk, and the prioritized plan for the next player study.
 
 ## Checks
 

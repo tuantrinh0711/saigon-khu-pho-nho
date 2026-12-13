@@ -5,6 +5,7 @@
 - Read `README.md`, `ARCHITECTURE.md`, `GAME_LOOP.md`, and relevant feature docs.
 - The old game concept is retired. Do not restore its characters, delivery loop, neighborhood, missions, assets, or name without a new approved requirement.
 - The approved playable scope is limited to the short street-corner notice exploration in `GAME_LOOP.md`. Do not add the retired delivery game or infer the complete game design from this slice. Ask for or use approved requirements before adding more mechanics.
+- Read `ONBOARDING.md` before changing the first-session flow. `StreetExploration` owns tutorial progression and `ExploreHUD` only presents it; keep teaching tied to the approved sidewalk-to-notice gameplay and preserve the skip path.
 - Read `VISUAL_QUALITY_AND_RENDERING.md` before changing camera, visual assets, UI style, or rendering quality. The approved direction is painterly, angled Saigon street art inspired by the user's *Disco Elysium* references. Do not score missing game states or describe provisional budgets as measured support.
 - Blender art-review reconstructions belong under `artwork/blender/` with their reproducible script under `tools/blender/`. Read the art guide first, preserve the game-wide direction, and keep review `.blend` files out of runtime until the user approves export/integration. Record actual render settings and don't claim Blender-only visuals are validated in Three.js.
 
